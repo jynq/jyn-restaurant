@@ -2,6 +2,8 @@
 
 Gość skanuje kod na stoliku, wybiera dania i wysyła zamówienie, a kuchnia widzi je od razu. Status wraca na telefon na żywo.
 
+**Na żywo: https://jyn-restaurant.f87-lukasz.workers.dev**
+
 Bez płatności, bez zakładania konta i bez instalowania aplikacji.
 
 ## Co działa
