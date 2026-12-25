@@ -35,6 +35,7 @@ export function GuestApp({ restaurant, table }: { restaurant: string; table: num
     <div className="guest">
       <header className="top">
         <h1>Menu</h1>
+        <ThemeToggle />
         <b>Stolik {table}</b>
       </header>
       {s.connection === "connecting" && <p className="offline" role="status">Łączymy się z restauracją…</p>}
@@ -81,8 +82,6 @@ export function GuestApp({ restaurant, table }: { restaurant: string; table: num
           )}
         </>
       )}
-
-      <ThemeToggle className="link" />
 
       {panel?.type === "dish" && <DishCard dish={dishById(panel.id)!} avoid={s.avoid} onAdd={(qty) => s.add(panel.id, qty)} onClose={closePanel} />}
       {panel?.type === "allergens" && <AllergenSheet avoid={s.avoid} onToggle={s.toggleAvoid} onClose={closePanel} />}

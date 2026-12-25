@@ -60,7 +60,7 @@ function Demo({ restaurant }: { restaurant: string }) {
       <header>
         <h1>Menu QR</h1>
         <p>Zamów coś na telefonie gościa, a potem przyjmij zamówienie w kuchni.</p>
-        <ThemeToggle className="ghost" />
+        <ThemeToggle />
       </header>
       <div className="switch" role="group" aria-label="Widok">
         <button type="button" aria-pressed={side === "guest"} onClick={() => setSide("guest")}>Telefon gościa</button>

@@ -123,7 +123,7 @@ function Board({ restaurant, token, onLogout }: { restaurant: string; token: str
         <div>
           {last && <button type="button" className="ghost" onClick={undo} disabled={busy !== null}>Cofnij: {last.label}</button>}
           {!soundReady && <button type="button" className="ghost">Włącz dźwięk</button>}
-          <ThemeToggle className="ghost" />
+          <ThemeToggle />
           {!DEMO_ID.test(restaurant) && <button type="button" className="ghost" onClick={onLogout}>Wyloguj</button>}
         </div>
       </header>
