@@ -42,6 +42,9 @@ function Message({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
+// W ramkach demo paski przewijania psułyby wygląd telefonu i tabletu.
+if (window.self !== window.top) document.documentElement.classList.add("framed");
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <Suspense>

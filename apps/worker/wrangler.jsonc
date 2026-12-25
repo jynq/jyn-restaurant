@@ -4,6 +4,10 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
+  // Domena jyn.com.pl jest na tym samym koncie Cloudflare: wpis DNS i certyfikat zakłada `wrangler deploy`.
+  "routes": [{ "pattern": "restaurant.jyn.com.pl", "custom_domain": true }],
+  // Pierwszy adres (jyn-restaurant.f87-lukasz.workers.dev) nadal działa.
+  "workers_dev": true,
   // TOKEN_SECRET i KITCHEN_PASSWORD NIE trafiają tutaj: lokalnie .dev.vars,
   // po wdrożeniu `wrangler secret put <NAZWA>`.
   "ratelimits": [
