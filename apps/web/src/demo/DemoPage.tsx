@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { renderSVG } from "uqr";
 import { ApiError, checkRestaurant, createDemo } from "../api";
 import { loadToken, saveToken } from "../kitchen/session";
+import { ThemeToggle } from "../theme";
 import { setSimulatedOnSite, simulatedOnSite } from "../simulation";
 
 const TABLE = 7;
@@ -59,6 +60,7 @@ function Demo({ restaurant }: { restaurant: string }) {
       <header>
         <h1>Menu QR</h1>
         <p>Zamów coś na telefonie gościa, a potem przyjmij zamówienie w kuchni.</p>
+        <ThemeToggle className="ghost" />
       </header>
       <div className="switch" role="group" aria-label="Widok">
         <button type="button" aria-pressed={side === "guest"} onClick={() => setSide("guest")}>Telefon gościa</button>
