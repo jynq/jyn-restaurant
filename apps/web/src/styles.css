@@ -49,14 +49,18 @@ a { color: var(--blue-ink); }
 input[type="password"], textarea { width: 100%; padding: 12px; border: 1.5px solid var(--quiet); border-radius: 6px; background: var(--card); font-size: 17px; }
 textarea { resize: none; }
 
-/* przełącznik wyglądu: widać tylko napis, który coś zmieni; w ramkach demo steruje nim strona demo */
+/* przełącznik wyglądu: księżyc włącza ciemny, słońce jasny; w ramkach demo steruje nim strona demo */
+.theme { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 6px; color: #fff; }
+.theme:hover { background: #ffffff26; }
+.theme svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.hidden-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .theme .to-light { display: none; }
 @media (prefers-color-scheme: dark) {
   :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme { .to-dark { display: none; } .to-light { display: inline; } }
 }
 :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme { .to-dark { display: none; } .to-light { display: inline; } }
 .framed .theme { display: none; }
-.guest > .theme { display: block; margin: 14px auto 0; padding: 0 14px; }
+.guest .theme { margin-left: auto; }
 
 /* telefon gościa */
 .guest { max-width: 620px; min-height: 100dvh; margin: auto; padding-bottom: calc(90px + env(safe-area-inset-bottom)); }

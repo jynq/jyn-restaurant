@@ -30,12 +30,18 @@ function toggle() {
   }
 }
 
-/** Widoczny jest tylko jeden napis, wybiera go CSS, więc zgadza się też po zmianie ustawienia systemu. */
-export function ThemeToggle({ className }: { className: string }) {
+/** Widać jedną ikonkę, wybiera ją CSS, więc zgadza się też po zmianie ustawienia systemu. Napis jest dla czytników ekranu. */
+export function ThemeToggle() {
   return (
-    <button type="button" className={`theme ${className}`} onClick={toggle}>
-      <span className="to-dark">Ciemny wygląd</span>
-      <span className="to-light">Jasny wygląd</span>
+    <button type="button" className="theme" onClick={toggle}>
+      <span className="to-dark">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z" /></svg>
+        <span className="hidden-text">Ciemny wygląd</span>
+      </span>
+      <span className="to-light">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" /><path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6" /></svg>
+        <span className="hidden-text">Jasny wygląd</span>
+      </span>
     </button>
   );
 }
