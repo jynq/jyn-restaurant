@@ -1,0 +1,26 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "jyn-restaurant",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // TOKEN_SECRET i KITCHEN_PASSWORD NIE trafiają tutaj: lokalnie .dev.vars,
+  // po wdrożeniu `wrangler secret put <NAZWA>`.
+  "ratelimits": [
+    // Logowanie do kuchni i zakładanie demo: 10 prób na minutę na adres IP.
+    { "name": "AUTH_LIMITER", "namespace_id": "47201", "simple": { "limit": 10, "period": 60 } },
+    // Zamówienia: goście w Wi-Fi lokalu mają wspólny adres IP, więc limit jest luźniejszy.
+    { "name": "ORDER_LIMITER", "namespace_id": "47202", "simple": { "limit": 60, "period": 60 } }
+  ],
+  // Zbudowany klient (npm run build). /api, /parties i /health trafiają do Workera,
+  // a nieznane ścieżki (/menu, /kuchnia) dostają index.html aplikacji.
+  "assets": {
+    "directory": "../web/dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/parties/*", "/health"]
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "Restauracja", "class_name": "Restauracja" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Restauracja"] }]
+}
