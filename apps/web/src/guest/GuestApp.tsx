@@ -1,9 +1,10 @@
 import { ALLERGENS, allergenNames, CATEGORIES, dishById, isActive, MAX_NOTE, MAX_QTY, MENU, type Dish } from "@jyn-restaurant/shared";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { useStore } from "zustand";
 import { DishArt } from "../DishArt";
 import { zl } from "../format";
 import { Sheet } from "../Sheet";
+import { ThemeToggle } from "../theme";
 import { OrderStatusView, STATUS_TEXT } from "./OrderStatusView";
 import { cartCount, cartItems, cartTotal, createGuestStore, type GuestStore } from "./store";
 
@@ -81,6 +82,8 @@ export function GuestApp({ restaurant, table }: { restaurant: string; table: num
         </>
       )}
 
+      <ThemeToggle className="link" />
+
       {panel?.type === "dish" && <DishCard dish={dishById(panel.id)!} avoid={s.avoid} onAdd={(qty) => s.add(panel.id, qty)} onClose={closePanel} />}
       {panel?.type === "allergens" && <AllergenSheet avoid={s.avoid} onToggle={s.toggleAvoid} onClose={closePanel} />}
       {panel?.type === "cart" && (
@@ -135,7 +138,7 @@ function DishRow({ dish, qty, avoided, onOpen, onAdd }: RowProps) {
   return (
     <li className={avoided ? "dish-row avoided" : "dish-row"}>
       <button type="button" className="open" onClick={onOpen} aria-haspopup="dialog">
-        <span className="thumb" style={{ background: dish.color }}><DishArt id={dish.id} /></span>
+        <span className="thumb" style={{ "--dish": dish.color } as CSSProperties}><DishArt id={dish.id} /></span>
         <span>
           <span className="line"><b>{dish.name}</b><i /><strong>{dish.price}</strong></span>
           <small>{dish.short}</small>
@@ -153,7 +156,7 @@ function DishCard({ dish, avoid, onAdd, onClose }: { dish: Dish; avoid: number[]
   const [qty, setQty] = useState(1);
   return (
     <Sheet labelledBy="dish-name" className="dish-card" onClose={onClose}>
-      <div className="picture" style={{ background: dish.color }}><DishArt id={dish.id} /></div>
+      <div className="picture" style={{ "--dish": dish.color } as CSSProperties}><DishArt id={dish.id} /></div>
       <div className="text">
         <h1 id="dish-name"><span>{dish.name}</span><span>{zl(dish.price)}</span></h1>
         <p className="portion">{dish.portion}</p>

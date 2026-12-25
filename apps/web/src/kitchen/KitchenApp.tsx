@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { changeStatus, login, saveNetwork } from "../api";
 import { ago, clock } from "../format";
 import { connectLive, type Connection } from "../live";
+import { ThemeToggle } from "../theme";
 import { clearToken, loadToken, saveToken } from "./session";
 import { ring, useSoundReady } from "./sound";
 
@@ -122,6 +123,7 @@ function Board({ restaurant, token, onLogout }: { restaurant: string; token: str
         <div>
           {last && <button type="button" className="ghost" onClick={undo} disabled={busy !== null}>Cofnij: {last.label}</button>}
           {!soundReady && <button type="button" className="ghost">Włącz dźwięk</button>}
+          <ThemeToggle className="ghost" />
           {!DEMO_ID.test(restaurant) && <button type="button" className="ghost" onClick={onLogout}>Wyloguj</button>}
         </div>
       </header>

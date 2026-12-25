@@ -164,3 +164,31 @@ test("telefon 360 px: nic nie wystaje poza ekran", async ({ browser }) => {
   await expect(page.getByRole("dialog")).toBeHidden();
   expect(await overflow()).toBeLessThanOrEqual(0);
 });
+
+test("ciemny wygląd: idzie za systemem, a przycisk zmienia demo razem z ramkami", async ({ page }) => {
+  const background = (scope: { locator: Page["locator"] }) => scope.locator("body").evaluate((el) => getComputedStyle(el).backgroundColor);
+  const guest = page.frameLocator("iframe.phone");
+  const kitchen = page.frameLocator("iframe.tablet");
+  const DARK = "rgb(17, 26, 38)";
+  const LIGHT = "rgb(255, 255, 255)";
+
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/");
+  await expect(guest.getByRole("heading", { name: "Zupy" })).toBeVisible();
+  expect(await background(guest)).toBe(LIGHT);
+
+  await page.getByRole("button", { name: "Ciemny wygląd" }).click();
+  await expect.poll(() => background(guest)).toBe(DARK);
+  await expect.poll(() => background(kitchen)).toBe(DARK);
+
+  await page.reload();
+  await expect(guest.getByRole("heading", { name: "Zupy" })).toBeVisible();
+  expect(await background(guest)).toBe(DARK);
+
+  // powrót do ustawienia systemu kasuje wybór, więc strona znowu idzie za systemem
+  await page.getByRole("button", { name: "Jasny wygląd" }).click();
+  await expect.poll(() => background(guest)).toBe(LIGHT);
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect.poll(() => background(guest)).toBe(DARK);
+  await expect(page.getByRole("button", { name: "Jasny wygląd" })).toBeVisible();
+});

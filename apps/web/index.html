@@ -3,6 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem("wyglad") ?? "light dark";
+      } catch {}
+    </script>
     <meta name="theme-color" content="#d3202f" />
     <meta name="description" content="Menu pod kodem QR: gość zamawia z telefonu, a kuchnia widzi zamówienie od razu." />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
