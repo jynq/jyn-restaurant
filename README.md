@@ -12,6 +12,8 @@ Bez płatności, bez zakładania konta i bez instalowania aplikacji.
 - **Ekran kuchni** (`/kuchnia`): trzy kolumny (nowe, w kuchni, do wydania), dźwięk przy nowym zamówieniu, cofanie pomyłki i ekran, który nie gaśnie.
 - **Demo** (`/`): telefon i kuchnia obok siebie oraz kod QR do sprawdzenia na własnym telefonie. Każdy odwiedzający dostaje osobną restaurację, która znika po 24 godzinach.
 
+Aplikacja działa po polsku i angielsku: język idzie za ustawieniem przeglądarki, a zmienia go przycisk w nagłówku. Teksty leżą w `apps/web/src/i18n`.
+
 Menu, ceny i alergeny są przykładowe. Leżą w `packages/shared/src/menu.ts`.
 
 ## Zamówienie z domu

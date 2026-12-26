@@ -26,12 +26,10 @@ async function order(page: Page, dish: string) {
   await page.getByRole("button", { name: /^Zamów za/ }).click();
 }
 
-test("demo: zamówienie przechodzi z telefonu do kuchni i status wraca", async ({ page }) => {
+test("demo: an order travels from the phone to the kitchen and the status comes back", async ({ page }) => {
   await page.goto("/");
   const guest = page.frameLocator("iframe.phone");
   const kitchen = page.frameLocator("iframe.tablet");
-
-  // dotknięcie dania otwiera kartę z pełnym opisem
   await guest.getByRole("button", { name: /^Pierogi ruskie/ }).click();
   const card = guest.getByRole("dialog", { name: /Pierogi ruskie/ });
   await expect(card).toContainText("Ręcznie lepione");
@@ -51,8 +49,6 @@ test("demo: zamówienie przechodzi z telefonu do kuchni i status wraca", async (
   await expect(ticket).toContainText("„<b>bez</b> cebuli”");
   await ticket.getByRole("button", { name: "Przyjmij" }).click();
   await expect(guest.getByRole("heading", { name: "W kuchni" })).toBeVisible();
-
-  // pomyłkowe kliknięcie da się cofnąć
   await ticket.getByRole("button", { name: "Gotowe" }).click();
   await expect(guest.getByRole("heading", { name: "Gotowe" })).toBeVisible();
   await kitchen.getByRole("button", { name: /^Cofnij/ }).click();
@@ -62,8 +58,6 @@ test("demo: zamówienie przechodzi z telefonu do kuchni i status wraca", async (
   await ticket.getByRole("button", { name: "Wydane" }).click();
   await expect(guest.getByRole("heading", { name: "Podane" })).toBeVisible();
   await expect(ticket).toBeHidden();
-
-  // przełącznik demo pokazuje drugie oznaczenie
   await page.getByLabel("Poza lokalem").check();
   await guest.getByRole("button", { name: "Domów coś jeszcze" }).click();
   await guest.getByRole("button", { name: "Dodaj: Żurek" }).click();
@@ -71,13 +65,11 @@ test("demo: zamówienie przechodzi z telefonu do kuchni i status wraca", async (
   await guest.getByRole("button", { name: "Zamów za 22 zł" }).click();
   await expect(kitchen.getByRole("article")).toContainText("Sprawdź stolik");
   await expect(guest.getByText("Obsługa podejdzie do stolika")).toBeVisible();
-
-  // odświeżenie nic nie gubi i nie zakłada nowego lokalu
   await page.reload();
   await expect(kitchen.getByRole("article")).toContainText("Żurek");
 });
 
-test("prawdziwy lokal: hasło, zapisana sieć i oba oznaczenia", async ({ browser }) => {
+test("real venue: password, saved network and both badges", async ({ browser }) => {
   const kitchen = await openKitchen(browser);
   const guest = await openPhone(browser, "/menu?stolik=3");
 
@@ -93,17 +85,12 @@ test("prawdziwy lokal: hasło, zapisana sieć i oba oznaczenia", async ({ browse
   await guest.getByRole("button", { name: "Domów coś jeszcze" }).click();
   await order(guest, "Kawa z mlekiem");
   await expect(kitchen.getByRole("article", { name: /stolik 3/ })).toContainText("Z lokalu");
-
-  // z innego adresu IP zawsze „sprawdź stolik”, nawet gdy telefon twierdzi inaczej
-  // (lokalnie nagłówek da się ustawić; na produkcji wpisuje go Cloudflare)
-  const res = await guest.request.post("/api/restaurants/glowny/orders", {
+  const response = await guest.request.post("/api/restaurants/glowny/orders", {
     headers: { "cf-connecting-ip": "198.51.100.9" },
     data: { id: randomUUID(), guest: randomUUID(), table: 8, items: [{ id: "kompot", qty: 1 }], simulateOnSite: true, onSite: true },
   });
-  expect((await res.json()).order.onSite).toBe(false);
+  expect((await response.json()).order.onSite).toBe(false);
   await expect(kitchen.getByRole("article", { name: /stolik 8/ })).toContainText("Sprawdź stolik");
-
-  // kuchnia po odświeżeniu nadal zalogowana, gość nie widzi cudzych zamówień
   await kitchen.reload();
   await expect(kitchen.getByRole("article", { name: /stolik 3/ })).toBeVisible();
   const stranger = await openPhone(browser, "/menu?stolik=3");
@@ -112,10 +99,9 @@ test("prawdziwy lokal: hasło, zapisana sieć i oba oznaczenia", async ({ browse
   await expect(stranger.getByText(/Zamówienie nr/)).toHaveCount(0);
 });
 
-test("zgubiona odpowiedź serwera: ponowne wysłanie nie dubluje zamówienia", async ({ browser }) => {
+test("lost server response: sending again does not duplicate the order", async ({ browser }) => {
   const kitchen = await openKitchen(browser);
   const guest = await openPhone(browser, "/menu?stolik=4");
-  // zamówienie dochodzi do serwera, ale telefon nie dostaje odpowiedzi ani stanu na żywo
   await guest.routeWebSocket(/\/parties\//, () => {});
   await guest.reload();
   let lost = false;
@@ -133,7 +119,7 @@ test("zgubiona odpowiedź serwera: ponowne wysłanie nie dubluje zamówienia", a
   await expect(kitchen.getByRole("article", { name: /stolik 4/ })).toHaveCount(1);
 });
 
-test("menu działa bez internetu, a koszyk czeka na powrót sieci", async ({ browser }) => {
+test("the menu works offline and the cart waits for the network", async ({ browser }) => {
   const guest = await openPhone(browser, "/menu?stolik=5");
   await guest.evaluate(() => navigator.serviceWorker.ready);
   await guest.reload();
@@ -146,14 +132,14 @@ test("menu działa bez internetu, a koszyk czeka na powrót sieci", async ({ bro
   await expect(guest.getByRole("heading", { name: "Czeka na potwierdzenie" })).toBeVisible();
 });
 
-test("zły kod QR i wygasłe demo mówią, co zrobić", async ({ page }) => {
+test("a bad QR code and an expired demo say what to do", async ({ page }) => {
   await page.goto("/menu?stolik=999");
   await expect(page.getByRole("heading", { name: "Nie wiemy, przy którym stoliku siedzisz" })).toBeVisible();
   await page.goto("/menu?stolik=1&lokal=demo-aaaaaaaaaaaaaaaa");
   await expect(page.getByRole("heading", { name: "To demo już wygasło" })).toBeVisible();
 });
 
-test("telefon 360 px: nic nie wystaje poza ekran", async ({ browser }) => {
+test("360 px phone: nothing overflows the screen", async ({ browser }) => {
   const page = await (await browser.newContext({ viewport: { width: 360, height: 640 } })).newPage();
   await page.goto("/menu?stolik=6");
   const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
@@ -165,8 +151,8 @@ test("telefon 360 px: nic nie wystaje poza ekran", async ({ browser }) => {
   expect(await overflow()).toBeLessThanOrEqual(0);
 });
 
-test("ciemny wygląd: idzie za systemem, a przycisk zmienia demo razem z ramkami", async ({ page }) => {
-  const background = (scope: { locator: Page["locator"] }) => scope.locator("body").evaluate((el) => getComputedStyle(el).backgroundColor);
+test("dark theme: follows the system and the button switches the demo with its frames", async ({ page }) => {
+  const background = (scope: { locator: Page["locator"] }) => scope.locator("body").evaluate((element) => getComputedStyle(element).backgroundColor);
   const guest = page.frameLocator("iframe.phone");
   const kitchen = page.frameLocator("iframe.tablet");
   const DARK = "rgb(17, 26, 38)";
@@ -184,11 +170,66 @@ test("ciemny wygląd: idzie za systemem, a przycisk zmienia demo razem z ramkami
   await page.reload();
   await expect(guest.getByRole("heading", { name: "Zupy" })).toBeVisible();
   expect(await background(guest)).toBe(DARK);
-
-  // powrót do ustawienia systemu kasuje wybór, więc strona znowu idzie za systemem
   await page.getByRole("button", { name: "Jasny wygląd" }).click();
   await expect.poll(() => background(guest)).toBe(LIGHT);
   await page.emulateMedia({ colorScheme: "dark" });
   await expect.poll(() => background(guest)).toBe(DARK);
   await expect(page.getByRole("button", { name: "Jasny wygląd" })).toBeVisible();
+});
+
+test("language: follows the browser and the button switches the demo with its frames", async ({ browser }) => {
+  const page = await (await browser.newContext({ locale: "en-US" })).newPage();
+  await page.goto("/");
+  const guest = page.frameLocator("iframe.phone");
+  const kitchen = page.frameLocator("iframe.tablet");
+  await expect(guest.getByRole("heading", { name: "Soups" })).toBeVisible();
+  await expect(kitchen.getByRole("heading", { name: /^To serve/ })).toBeVisible();
+  await expect(page).toHaveTitle("QR Menu");
+
+  await page.getByRole("button", { name: "Zmień język na polski" }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "pl");
+  await expect(guest.getByRole("heading", { name: "Zupy" })).toBeVisible();
+  await expect(kitchen.getByRole("heading", { name: /^Do wydania/ })).toBeVisible();
+
+  await page.reload();
+  await expect(guest.getByRole("heading", { name: "Zupy" })).toBeVisible();
+});
+
+test("the JYN logo links to the portfolio", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "<JYN/>" })).toHaveAttribute("href", "https://jyn.com.pl/");
+  await page.goto("/menu?stolik=2");
+  await expect(page.getByRole("link", { name: "<JYN/>" })).toHaveAttribute("href", "https://jyn.com.pl/");
+});
+
+test("the kitchen returns to the login screen when its session expires", async ({ browser }) => {
+  const kitchen = await openKitchen(browser);
+  const guest = await openPhone(browser, "/menu?stolik=15");
+  await order(guest, "Kompot");
+  await kitchen.route("**/status", (route) => route.fulfill({ status: 401, json: { error: "kitchen_login_required" } }));
+  await kitchen.getByRole("article", { name: /stolik 15/ }).getByRole("button", { name: /przyjmij/i }).click();
+  await expect(kitchen.getByLabel("Hasło")).toBeVisible();
+});
+
+test("an undo made outdated by another screen disappears", async ({ browser }) => {
+  const first = await openKitchen(browser);
+  const second = await openKitchen(browser);
+  const guest = await openPhone(browser, "/menu?stolik=16");
+  await order(guest, "Kompot");
+  const ticket = (page: Page) => page.getByRole("article", { name: /stolik 16/ });
+  await ticket(first).getByRole("button", { name: /przyjmij/i }).click();
+  await ticket(second).getByRole("button", { name: "Gotowe" }).click();
+  await expect(ticket(first).getByRole("button", { name: "Wydane" })).toBeVisible();
+  await first.getByRole("button", { name: /^Cofnij/ }).click();
+  await expect(first.getByRole("alert")).toContainText("Ktoś już zmienił");
+  await expect(first.getByRole("button", { name: /^Cofnij/ })).toBeHidden();
+});
+
+test("the navigation marks the chosen category, including the last one", async ({ browser }) => {
+  const guest = await openPhone(browser, "/menu?stolik=17");
+  for (const name of ["Desery", "Napoje", "Zupy"]) {
+    const link = guest.getByRole("link", { name, exact: true });
+    await link.click();
+    await expect(link).toHaveAttribute("aria-current", "true");
+  }
 });

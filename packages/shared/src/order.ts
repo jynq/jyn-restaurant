@@ -1,10 +1,10 @@
-import { dishById } from "./menu";
+import type { ErrorCode } from "./errors";
+import { dishById, storedDishName } from "./menu";
 
 export const ORDER_STATUSES = ["new", "cooking", "ready", "served", "rejected"] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
-/** Co kuchnia może zrobić z zamówieniem. */
-const FORWARD: Record<OrderStatus, OrderStatus[]> = {
+const NEXT_STATUSES: Record<OrderStatus, OrderStatus[]> = {
   new: ["cooking", "rejected"],
   cooking: ["ready"],
   ready: ["served"],
@@ -12,11 +12,10 @@ const FORWARD: Record<OrderStatus, OrderStatus[]> = {
   rejected: [],
 };
 
-/** Krok naprzód albo cofnięcie jednego kroku (pomyłkowe kliknięcie w kuchni). */
 export const canChangeStatus = (from: OrderStatus, to: OrderStatus) =>
-  FORWARD[from].includes(to) || FORWARD[to].includes(from);
+  NEXT_STATUSES[from].includes(to) || NEXT_STATUSES[to].includes(from);
 
-export const isActive = (s: OrderStatus) => s === "new" || s === "cooking" || s === "ready";
+export const isActive = (status: OrderStatus) => status === "new" || status === "cooking" || status === "ready";
 
 export interface OrderItem {
   id: string;
@@ -32,23 +31,20 @@ export interface Order {
   items: OrderItem[];
   note: string;
   status: OrderStatus;
-  /** true = wysłane z sieci lokalu; false = obsługa ma sprawdzić stolik. */
   onSite: boolean;
   createdAt: number;
 }
 
 export const TABLE_COUNT = 20;
-export const MAX_QTY = 20;
-export const MAX_NOTE = 140;
-/** Tyle nieprzyjętych zamówień może naraz czekać z jednego stolika. */
+export const MAX_QUANTITY = 20;
+export const MAX_NOTE_LENGTH = 140;
 export const MAX_WAITING_PER_TABLE = 3;
 
-export const isTable = (n: unknown): n is number =>
-  typeof n === "number" && Number.isInteger(n) && n >= 1 && n <= TABLE_COUNT;
+export const isTable = (value: unknown): value is number =>
+  typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= TABLE_COUNT;
 
-/** Identyfikator zamówienia i gościa: losowy UUID. */
-export const isUuid = (s: unknown): s is string =>
-  typeof s === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(s);
+export const isUuid = (value: unknown): value is string =>
+  typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(value);
 
 export interface NewOrder {
   id: string;
@@ -58,27 +54,27 @@ export interface NewOrder {
   note: string;
 }
 
-export type ParseResult = { ok: true; order: NewOrder } | { ok: false; error: string };
+export type ParseResult = { ok: true; order: NewOrder } | { ok: false; error: ErrorCode };
 
-/** Sprawdza zamówienie z telefonu. Nazwy i ceny bierze z menu, nigdy od klienta. */
 export function parseNewOrder(body: Record<string, unknown>): ParseResult {
-  const fail = (error: string): ParseResult => ({ ok: false, error });
-  if (!isUuid(body.id) || !isUuid(body.guest)) return fail("Nieprawidłowe zamówienie. Odśwież stronę.");
-  if (!isTable(body.table)) return fail("Nie ma takiego stolika. Zeskanuj kod jeszcze raz.");
-  if (!Array.isArray(body.items) || body.items.length === 0) return fail("Koszyk jest pusty.");
+  const fail = (error: ErrorCode): ParseResult => ({ ok: false, error });
+  if (!isUuid(body.id) || !isUuid(body.guest)) return fail("invalid_order");
+  if (!isTable(body.table)) return fail("unknown_table");
+  if (!Array.isArray(body.items) || body.items.length === 0) return fail("empty_cart");
 
   const items: OrderItem[] = [];
-  for (const raw of body.items as unknown[]) {
-    const { id, qty } = (raw && typeof raw === "object" ? raw : {}) as { id?: unknown; qty?: unknown };
+  for (const rawItem of body.items as unknown[]) {
+    const { id, qty: quantity } = (rawItem && typeof rawItem === "object" ? rawItem : {}) as { id?: unknown; qty?: unknown };
     const dish = typeof id === "string" ? dishById(id) : undefined;
-    if (!dish || items.some((i) => i.id === dish.id)) return fail("Menu się zmieniło. Odśwież stronę.");
-    if (typeof qty !== "number" || !Number.isInteger(qty) || qty < 1 || qty > MAX_QTY) {
-      return fail(`Jednego dania można zamówić od 1 do ${MAX_QTY} sztuk.`);
+    if (!dish || items.some((item) => item.id === dish.id)) return fail("menu_changed");
+    if (typeof quantity !== "number" || !Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QUANTITY) {
+      return fail("invalid_quantity");
     }
-    items.push({ id: dish.id, name: dish.name, price: dish.price, qty });
+    items.push({ id: dish.id, name: storedDishName(dish), price: dish.price, qty: quantity });
   }
-  const note = typeof body.note === "string" ? body.note.trim().slice(0, MAX_NOTE) : "";
+  const note = typeof body.note === "string" ? body.note.trim().slice(0, MAX_NOTE_LENGTH) : "";
   return { ok: true, order: { id: body.id, guest: body.guest, table: body.table, items, note } };
 }
 
-export const orderTotal = (items: Pick<OrderItem, "price" | "qty">[]) => items.reduce((s, i) => s + i.price * i.qty, 0);
+export const orderTotal = (items: Pick<OrderItem, "price" | "qty">[]) =>
+  items.reduce((total, item) => total + item.price * item.qty, 0);

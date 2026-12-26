@@ -5,16 +5,18 @@ import "@fontsource/barlow/latin-600.css";
 import "@fontsource/barlow-condensed/latin-ext-700.css";
 import "@fontsource/barlow-condensed/latin-700.css";
 import { isRestaurantId, isTable, MAIN_RESTAURANT } from "@jyn-restaurant/shared";
-import { lazy, StrictMode, Suspense } from "react";
+import { lazy, StrictMode, Suspense, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { GuestApp } from "./guest/GuestApp";
+import { useI18n } from "./i18n";
+import { reloadOnStaleChunks } from "./reload";
 import "./styles.css";
 
 const KitchenApp = lazy(() => import("./kitchen/KitchenApp"));
 const DemoPage = lazy(() => import("./demo/DemoPage"));
 
-/** Trzy adresy wybierane raz przy wejściu, więc router nie jest potrzebny. */
 function Page() {
+  const { text } = useI18n();
   const params = new URLSearchParams(location.search);
   const restaurant = params.get("lokal") ?? MAIN_RESTAURANT;
   const path = location.pathname.replace(/\/+$/, "") || "/";
@@ -24,16 +26,16 @@ function Page() {
   if (path === "/menu") {
     const table = Number(params.get("stolik"));
     if (isRestaurantId(restaurant) && isTable(table)) return <GuestApp restaurant={restaurant} table={table} />;
-    return <Message title="Nie wiemy, przy którym stoliku siedzisz">Zeskanuj jeszcze raz kod QR ze stolika.</Message>;
+    return <Message title={text.unknownTable}>{text.scanAgain}</Message>;
   }
   return (
-    <Message title="Nie ma takiej strony">
-      <a href="/">Przejdź do demo</a>
+    <Message title={text.pageNotFound}>
+      <a href="/">{text.goToDemo}</a>
     </Message>
   );
 }
 
-function Message({ title, children }: { title: string; children: React.ReactNode }) {
+function Message({ title, children }: { title: string; children: ReactNode }) {
   return (
     <main className="message">
       <h1>{title}</h1>
@@ -42,8 +44,8 @@ function Message({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-// W ramkach demo paski przewijania psułyby wygląd telefonu i tabletu.
 if (window.self !== window.top) document.documentElement.classList.add("framed");
+reloadOnStaleChunks();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
