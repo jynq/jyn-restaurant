@@ -1,4 +1,2 @@
-# Skopiuj do .dev.vars i wstaw losowy sekret, np.: openssl rand -hex 32
-TOKEN_SECRET=zmien-mnie
-# Hasło do ekranu kuchni prawdziwego lokalu (/kuchnia). Demo go nie potrzebuje.
-KITCHEN_PASSWORD=zmien-mnie-tez
+TOKEN_SECRET=change-me
+KITCHEN_PASSWORD=change-me-too

@@ -1,35 +1,35 @@
 import { useEffect, useState } from "react";
 
-const ctx = typeof AudioContext === "undefined" ? null : new AudioContext();
+const audioContext = typeof AudioContext === "undefined" ? null : new AudioContext();
+// Browsers do not treat a touch "pointerdown" as a user gesture, so audio must be unlocked on these events.
+const UNLOCK_EVENTS = ["click", "touchend", "keydown"] as const;
 
-/** Przeglądarka pozwala na dźwięk dopiero po pierwszym dotknięciu strony. */
 export function useSoundReady() {
-  const [ready, setReady] = useState(ctx?.state === "running");
+  const [ready, setReady] = useState(audioContext?.state === "running");
   useEffect(() => {
-    if (!ctx) return;
-    const update = () => setReady(ctx.state === "running");
-    const unlock = () => void ctx.resume();
-    ctx.addEventListener("statechange", update);
-    addEventListener("pointerdown", unlock);
+    if (!audioContext) return;
+    const update = () => setReady(audioContext.state === "running");
+    const unlock = () => void audioContext.resume();
+    audioContext.addEventListener("statechange", update);
+    for (const name of UNLOCK_EVENTS) addEventListener(name, unlock);
     return () => {
-      ctx.removeEventListener("statechange", update);
-      removeEventListener("pointerdown", unlock);
+      audioContext.removeEventListener("statechange", update);
+      for (const name of UNLOCK_EVENTS) removeEventListener(name, unlock);
     };
   }, []);
-  return ctx === null || ready;
+  return audioContext === null || ready;
 }
 
-/** Dwa krótkie tony, jak dzwonek na wydawce. */
 export function ring() {
-  if (ctx?.state !== "running") return;
-  [880, 1320].forEach((frequency, i) => {
-    const start = ctx.currentTime + i * 0.18;
-    const tone = ctx.createOscillator();
-    const volume = ctx.createGain();
+  if (audioContext?.state !== "running") return;
+  [880, 1320].forEach((frequency, index) => {
+    const start = audioContext.currentTime + index * 0.18;
+    const tone = audioContext.createOscillator();
+    const volume = audioContext.createGain();
     tone.frequency.value = frequency;
     volume.gain.setValueAtTime(0.25, start);
     volume.gain.exponentialRampToValueAtTime(0.001, start + 0.5);
-    tone.connect(volume).connect(ctx.destination);
+    tone.connect(volume).connect(audioContext.destination);
     tone.start(start);
     tone.stop(start + 0.5);
   });

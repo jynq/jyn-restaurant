@@ -2,8 +2,6 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
-// W dev Vite przekazuje /parties/* (WebSockety) i /api/* do `wrangler dev` na :8787,
-// więc klient łączy się zawsze z własnym hostem (tak jak po wdrożeniu).
 export default defineConfig({
   plugins: [
     react(),
