@@ -1,6 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// Testy chodzą na zbudowanym kliencie i prawdziwym Workerze (wrangler dev), z pustą bazą przy każdym uruchomieniu.
 const PORT = 8799;
 const STATE = "test-results/.wrangler-state";
 

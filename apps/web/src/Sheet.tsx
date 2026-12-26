@@ -7,29 +7,27 @@ interface Props {
   children: ReactNode;
 }
 
-/** Panel wysuwany z dołu. Natywny <dialog> sam pilnuje fokusu, Esc i gestu „wstecz”. */
 export function Sheet({ labelledBy, className = "", onClose, children }: Props) {
-  const ref = useRef<HTMLDialogElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const pressedOutside = useRef(false);
 
   useEffect(() => {
-    const dialog = ref.current!;
+    const dialog = dialogRef.current!;
     if (!dialog.open) dialog.showModal();
   }, []);
 
-  // Safari nie zna `closedby="any"`, więc dotknięcie tła obsługujemy sami.
-  const outside = (e: PointerEvent) => {
-    const r = ref.current!.getBoundingClientRect();
-    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  const isOutside = (event: PointerEvent) => {
+    const bounds = dialogRef.current!.getBoundingClientRect();
+    return event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom;
   };
   return (
     <dialog
-      ref={ref}
+      ref={dialogRef}
       className={`sheet ${className}`}
       aria-labelledby={labelledBy}
       onClose={onClose}
-      onPointerDown={(e) => (pressedOutside.current = outside(e))}
-      onPointerUp={(e) => pressedOutside.current && outside(e) && ref.current!.close()}
+      onPointerDown={(event) => (pressedOutside.current = isOutside(event))}
+      onPointerUp={(event) => pressedOutside.current && isOutside(event) && dialogRef.current!.close()}
     >
       {children}
     </dialog>

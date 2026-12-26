@@ -1,53 +1,50 @@
-import { orderTotal, type Order, type OrderStatus } from "@jyn-restaurant/shared";
-import { clock, zl } from "../format";
+import { dishById, orderTotal, type Order, type OrderStatus } from "@jyn-restaurant/shared";
+import { formatTime } from "../format";
+import { useI18n } from "../i18n";
 
-export const STATUS_TEXT: Record<OrderStatus, { title: string; text: string }> = {
-  new: { title: "Czeka na potwierdzenie", text: "Obsługa zaraz przyjmie Twoje zamówienie." },
-  cooking: { title: "W kuchni", text: "Zamówienie przyjęte, gotujemy." },
-  ready: { title: "Gotowe", text: "Zaraz podamy je do stolika." },
-  served: { title: "Podane", text: "Smacznego!" },
-  rejected: { title: "Nie przyjęto", text: "Podejdź do obsługi, wyjaśnimy to na miejscu." },
-};
-
-const STEPS: { status: OrderStatus; label: string }[] = [
-  { status: "new", label: "Wysłane" },
-  { status: "cooking", label: "W kuchni" },
-  { status: "ready", label: "Gotowe" },
-  { status: "served", label: "Podane" },
-];
+const STEPS: OrderStatus[] = ["new", "cooking", "ready", "served"];
 
 export function OrderStatusView({ orders, onMenu }: { orders: Order[]; onMenu: () => void }) {
+  const { text } = useI18n();
   return (
     <main className="status">
-      <button type="button" className="primary blue" onClick={onMenu}>Domów coś jeszcze</button>
-      {orders.map((o) => <OrderCard key={o.id} order={o} />)}
+      <button type="button" className="primary blue" onClick={onMenu}>{text.guest.orderMore}</button>
+      {orders.map((order) => <OrderCard key={order.id} order={order} />)}
     </main>
   );
 }
 
 function OrderCard({ order }: { order: Order }) {
-  const { title, text } = STATUS_TEXT[order.status];
-  const step = STEPS.findIndex((s) => s.status === order.status);
-  const checkTable = order.status === "new" && !order.onSite;
+  const { language, text } = useI18n();
+  const status = text.statuses[order.status];
+  const currentStep = STEPS.indexOf(order.status);
+  const needsTableCheck = order.status === "new" && !order.onSite;
   return (
-    <article aria-label={`Zamówienie nr ${order.number}`}>
+    <article aria-label={text.orderNumber(order.number)}>
       <div role="status">
-        <h2>{title}</h2>
-        <p>{checkTable ? "Obsługa podejdzie do stolika, żeby potwierdzić zamówienie." : text}</p>
+        <h2>{status.title}</h2>
+        <p>{needsTableCheck ? text.guest.confirmAtTable : status.text}</p>
       </div>
-      {step >= 0 && (
+      {currentStep >= 0 && (
         <ol>
-          {STEPS.map((s, i) => (
-            <li key={s.status} className={i < step ? "done" : i === step ? "now" : ""} aria-current={i === step ? "step" : undefined}>{s.label}</li>
+          {STEPS.map((step, index) => (
+            <li key={step} className={index < currentStep ? "done" : index === currentStep ? "now" : ""} aria-current={index === currentStep ? "step" : undefined}>
+              {step === "new" ? text.guest.sent : text.statuses[step].title}
+            </li>
           ))}
         </ol>
       )}
-      <p className="meta">Nr {order.number}, stolik {order.table}, {clock(order.createdAt)}</p>
+      <p className="meta">{text.guest.orderDetails(order.number, order.table, formatTime(order.createdAt, language))}</p>
       <ul>
-        {order.items.map((i) => <li key={i.id}><span><b>{i.qty}×</b> {i.name}</span><span>{zl(i.price * i.qty)}</span></li>)}
+        {order.items.map((item) => (
+          <li key={item.id}>
+            <span><b>{item.qty}×</b> {dishById(item.id)?.text[language].name ?? item.name}</span>
+            <span>{text.price(item.price * item.qty)}</span>
+          </li>
+        ))}
       </ul>
-      {order.note && <p className="note">„{order.note}”</p>}
-      <p className="sum"><span>Razem</span><span>{zl(orderTotal(order.items))}</span></p>
+      {order.note && <p className="note">{text.quoted(order.note)}</p>}
+      <p className="sum"><span>{text.guest.total}</span><span>{text.price(orderTotal(order.items))}</span></p>
     </article>
   );
 }
