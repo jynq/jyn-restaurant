@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 const audioContext = typeof AudioContext === "undefined" ? null : new AudioContext();
-// Browsers do not treat a touch "pointerdown" as a user gesture, so audio must be unlocked on these events.
+// A touch "pointerdown" is not a user gesture, so audio is unlocked on these events.
 const UNLOCK_EVENTS = ["click", "touchend", "keydown"] as const;
 
 export function useSoundReady() {

@@ -1,62 +1,33 @@
 # Menu QR
 
-Gość skanuje kod na stoliku, wybiera dania i wysyła zamówienie, a kuchnia widzi je od razu. Status wraca na telefon na żywo.
+**English** | [Polski](README.pl.md)
 
-**Na żywo: https://restaurant.jyn.com.pl**
+A guest scans the code on a table, picks dishes and sends the order; the kitchen sees it at once and the status returns to the phone live. No payments, accounts or app install.
 
-Bez płatności, bez zakładania konta i bez instalowania aplikacji.
+**Live:** https://restaurant.jyn.com.pl
 
-## Co działa
+## Features
 
-- **Telefon gościa** (`/menu?stolik=7`): lista dań, karta z obrazkiem i pełnym opisem po dotknięciu, oznaczanie dań z wybranymi alergenami, koszyk, uwagi i status na żywo.
-- **Ekran kuchni** (`/kuchnia`): trzy kolumny (nowe, w kuchni, do wydania), dźwięk przy nowym zamówieniu, cofanie pomyłki i ekran, który nie gaśnie.
-- **Demo** (`/`): telefon i kuchnia obok siebie oraz kod QR do sprawdzenia na własnym telefonie. Każdy odwiedzający dostaje osobną restaurację, która znika po 24 godzinach.
+- Guest (`/menu?stolik=7`): menu with pictures, allergen marking, cart, notes and live status
+- Kitchen (`/kuchnia`): three columns, sound for new orders, undo and a screen that stays on
+- Demo (`/`): phone and kitchen side by side; each visitor gets a separate restaurant for 24 hours
+- Polish and English; sample menu in `packages/shared/src/menu.ts`
 
-Aplikacja działa po polsku i angielsku: język idzie za ustawieniem przeglądarki, a zmienia go przycisk w nagłówku. Teksty leżą w `apps/web/src/i18n`.
+Each order is marked as coming from inside the venue or "check the table", by comparing public IP addresses. It is a hint for staff, not a security measure.
 
-Menu, ceny i alergeny są przykładowe. Leżą w `packages/shared/src/menu.ts`.
+## Installation
 
-## Zamówienie z domu
-
-Ktoś może sfotografować kod i zamówić z domu, dlatego kuchnia przyjmuje każde zamówienie ręcznie i widzi przy nim jedno z dwóch oznaczeń:
-
-- **Z lokalu:** telefon jest w tej samej sieci co lokal.
-- **Sprawdź stolik:** telefon jest gdzie indziej albo na internecie komórkowym. Obsługa potwierdza zamówienie na miejscu.
-
-Strona nie może odczytać nazwy sieci Wi-Fi, więc serwer porównuje publiczne adresy IP (dla IPv6 pierwsze 64 bity). Sieć lokalu zapisuje się przyciskiem na ekranie kuchni. Adresu gościa nie przechowujemy.
-
-To podpowiedź dla obsługi, a nie zabezpieczenie. „Sprawdź stolik” pojawi się też u gościa w lokalu, gdy:
-
-- używa VPN-u albo Prywatnego przekazywania iCloud,
-- lokal dostał nowy adres IP (ekran kuchni pokaże wtedy, że trzeba zapisać sieć jeszcze raz),
-- telefon łączy się przez IPv6, a kuchnia przez IPv4, albo odwrotnie.
-
-## Jak to jest zbudowane
-
-```
-packages/shared   menu, stany zamówienia, sprawdzanie danych (wspólne dla obu stron)
-apps/web          React, TypeScript, Vite, Zustand, PWA
-apps/worker       Cloudflare Worker i Durable Object „Restauracja”
-e2e               testy Playwright na zbudowanym kliencie i lokalnym Workerze
-```
-
-- Jeden Durable Object to jeden lokal. Zamówienia trzyma w SQLite i tylko on zmienia ich stan.
-- Telefon wysyła identyfikatory dań i liczby. Nazwy i ceny serwer bierze z własnego menu.
-- Zmiany idą przez HTTP, a WebSocket tylko rozsyła pełny stan. Po zerwaniu połączenia wystarczy połączyć się ponownie.
-- Telefon nadaje zamówieniu identyfikator, więc podwójne dotknięcie albo zgubiona odpowiedź nie tworzy drugiego zamówienia.
-- Gość widzi tylko zamówienia ze swojego telefonu. Kuchnia wymaga hasła i podpisanego tokenu.
-
-## Uruchomienie
-
-Potrzebny jest Node 22.
+Requires Node.js 22.
 
 ```bash
+git clone https://github.com/jynq/jyn-restaurant.git
+cd jyn-restaurant
 npm install
-cp apps/worker/.dev.vars.example apps/worker/.dev.vars   # wstaw własne wartości
-npm run dev                                              # http://localhost:5318
+cp apps/worker/.dev.vars.example apps/worker/.dev.vars
+npm run dev   # http://localhost:5318
 ```
 
-Testy:
+## Checks and build
 
 ```bash
 npm run typecheck
@@ -65,14 +36,18 @@ npx playwright install chromium
 npm run build && npm run test:e2e
 ```
 
-## Wdrożenie na Cloudflare
+## Deployment (Cloudflare)
 
 ```bash
 npx wrangler login
 npm run deploy
 cd apps/worker
-npx wrangler secret put TOKEN_SECRET       # np. wynik: openssl rand -hex 32
-npx wrangler secret put KITCHEN_PASSWORD   # hasło do /kuchnia
+npx wrangler secret put TOKEN_SECRET       # openssl rand -hex 32
+npx wrangler secret put KITCHEN_PASSWORD   # password for /kuchnia
 ```
 
-Demo działa bez `KITCHEN_PASSWORD`. Po wdrożeniu zaloguj się na `/kuchnia` w Wi-Fi lokalu i zapisz sieć.
+After deploying, sign in at `/kuchnia` on the venue Wi-Fi and save the network.
+
+## Structure
+
+`packages/shared` (menu, order states, validation), `apps/web` (React PWA), `apps/worker` (Cloudflare Worker with a Durable Object), `e2e` (Playwright).

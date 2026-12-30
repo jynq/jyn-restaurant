@@ -81,7 +81,7 @@ export function createGuestStore(restaurant: string, table: number, preview: boo
               set(({ orders }) => ({ orders: orders.some((known) => known.id === order.id) ? orders : [order, ...orders] }));
               return true;
             } catch (error) {
-              // Without a definite refusal the order may have arrived, so the id is kept to make the retry idempotent.
+              // The order may have arrived, so keep the id to make the retry idempotent.
               const refused = error instanceof ApiError && error.status >= 400 && error.status < 500;
               set({ error: errorCode(error), ...(refused ? { pending: null } : {}) });
               return false;
