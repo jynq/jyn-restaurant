@@ -7,6 +7,7 @@ export const en: Messages = {
   documentDescription: "A menu behind a QR code: guests order from their phone and the kitchen sees it right away.",
   portfolioUrl: "https://jyn.com.pl/en/",
   portfolioLabel: "<JYN/> – author's website (new tab)",
+  rights: "All rights reserved.",
   darkTheme: "Dark theme",
   lightTheme: "Light theme",
   price: (amount) => `${amount} zł`,

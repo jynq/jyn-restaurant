@@ -3,6 +3,7 @@ import { renderSVG } from "uqr";
 import { ApiError, checkRestaurant, createDemo, errorCode, type ClientErrorCode } from "../api";
 import { useI18n } from "../i18n";
 import { JynLogo } from "../JynLogo";
+import { Rights } from "../Rights";
 import { loadToken, saveToken } from "../kitchen/session";
 import { LanguageToggle } from "../LanguageToggle";
 import { setSimulatedOnSite, simulatedOnSite } from "../simulation";
@@ -96,6 +97,7 @@ function Demo({ restaurant }: { restaurant: string }) {
           </p>
         </div>
         <p className="small">{text.demo.disclaimer}</p>
+        <Rights />
       </footer>
     </div>
   );

@@ -151,7 +151,7 @@ test("360 px phone: nothing overflows the screen", async ({ browser }) => {
   expect(await overflow()).toBeLessThanOrEqual(0);
 });
 
-test("dark theme: follows the system and the button switches the demo with its frames", async ({ page }) => {
+test("dark theme: follows the system until the button switches the demo with its frames", async ({ page }) => {
   const background = (scope: { locator: Page["locator"] }) => scope.locator("body").evaluate((element) => getComputedStyle(element).backgroundColor);
   const guest = page.frameLocator("iframe.phone");
   const kitchen = page.frameLocator("iframe.tablet");
@@ -162,6 +162,9 @@ test("dark theme: follows the system and the button switches the demo with its f
   await page.goto("/");
   await expect(guest.getByRole("heading", { name: "Zupy" })).toBeVisible();
   expect(await background(guest)).toBe(LIGHT);
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect.poll(() => background(guest)).toBe(DARK);
+  await page.emulateMedia({ colorScheme: "light" });
 
   await page.getByRole("button", { name: "Ciemny wygląd" }).click();
   await expect.poll(() => background(guest)).toBe(DARK);
@@ -173,8 +176,8 @@ test("dark theme: follows the system and the button switches the demo with its f
   await page.getByRole("button", { name: "Jasny wygląd" }).click();
   await expect.poll(() => background(guest)).toBe(LIGHT);
   await page.emulateMedia({ colorScheme: "dark" });
-  await expect.poll(() => background(guest)).toBe(DARK);
-  await expect(page.getByRole("button", { name: "Jasny wygląd" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Ciemny wygląd" })).toBeVisible();
+  expect(await background(guest)).toBe(LIGHT);
 });
 
 test("language: follows the browser and the button switches the demo with its frames", async ({ browser }) => {
