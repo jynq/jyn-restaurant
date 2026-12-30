@@ -46,7 +46,7 @@ input[type="password"], textarea { width: 100%; padding: 12px; border: 1.5px sol
 textarea { resize: none; }
 .theme, .language { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 6px; color: #fff; }
 .theme:hover, .language:hover { background: #ffffff26; }
-.theme svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.theme svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .hidden-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .theme .to-light { display: none; }
 @media (prefers-color-scheme: dark) {
@@ -55,13 +55,20 @@ textarea { resize: none; }
 :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme { .to-dark { display: none; } .to-light { display: inline; } }
 .language { font: 700 21px/1 var(--head); }
 .toggles { display: flex; }
-.framed :is(.theme, .language, .jyn-logo) { display: none; }
+.framed :is(.theme, .language, .jyn-logo, .rights) { display: none; }
 .guest .toggles { margin-left: auto; }
 .jyn-logo { display: inline-flex; align-items: center; min-height: 44px; font: 700 24px/1 var(--head); letter-spacing: 0.04em; color: inherit; text-decoration: none; white-space: nowrap; }
 .jyn-logo span { color: #ffc629; }
 .jyn-logo:hover { text-decoration: underline; }
 .guest footer { display: grid; place-items: center; padding: 18px 16px 8px; }
-.guest footer .jyn-logo span { color: var(--red-ink); }
+.guest footer .rights { color: var(--quiet); }
+.rights { font-size: 14px; }
+.demo footer .rights { grid-column: 1 / -1; }
+@media (max-width: 420px) {
+  .guest .top { gap: 8px; padding-inline: 12px; }
+  .guest .top :is(h1, .jyn-logo) { font-size: 22px; }
+  .guest .top b { font-size: 18px; }
+}
 .kitchen .top .jyn-logo { margin-right: auto; }
 .guest { max-width: 620px; min-height: 100dvh; margin: auto; padding-bottom: calc(90px + env(safe-area-inset-bottom)); }
 .guest .top b { padding: 7px 10px; border-radius: 4px; background: light-dark(#fff, #111a26); color: light-dark(#d3202f, #fff); font: 700 22px/1 var(--head); }
@@ -197,4 +204,10 @@ body:has(.demo) { background: light-dark(#1f5fae, #0a0f17); }
   .ticket { animation: drop 0.3s ease-out; }
   @keyframes up { from { transform: translateY(50%); opacity: 0; } }
   @keyframes drop { from { transform: translateY(-16px); opacity: 0; } }
+}
+
+:root[data-theme-switching]::view-transition-old(root),
+:root[data-theme-switching]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }

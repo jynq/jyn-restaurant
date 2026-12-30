@@ -6,6 +6,7 @@ export const pl = {
   documentDescription: "Menu pod kodem QR: gość zamawia z telefonu, a kuchnia widzi zamówienie od razu.",
   portfolioUrl: "https://jyn.com.pl/",
   portfolioLabel: "<JYN/> – strona autora (nowa karta)",
+  rights: "Wszelkie prawa zastrzeżone.",
   darkTheme: "Ciemny wygląd",
   lightTheme: "Jasny wygląd",
   price: (amount: number) => `${amount} zł`,

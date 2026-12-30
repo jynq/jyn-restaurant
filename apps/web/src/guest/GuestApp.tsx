@@ -5,6 +5,7 @@ import { DishArt } from "../DishArt";
 import { useI18n } from "../i18n";
 import { JynLogo } from "../JynLogo";
 import { LanguageToggle } from "../LanguageToggle";
+import { Rights } from "../Rights";
 import { Sheet } from "../Sheet";
 import { ThemeToggle } from "../theme";
 import { OrderStatusView } from "./OrderStatusView";
@@ -36,6 +37,7 @@ export function GuestApp({ restaurant, table }: { restaurant: string; table: num
   return (
     <div className="guest">
       <header className="top">
+        <JynLogo />
         <h1>{text.guest.menu}</h1>
         <div className="toggles">
           <LanguageToggle />
@@ -87,7 +89,7 @@ export function GuestApp({ restaurant, table }: { restaurant: string; table: num
           )}
         </>
       )}
-      <footer><JynLogo /></footer>
+      <footer><Rights /></footer>
 
       {panel?.type === "dish" && <DishCard dish={dishById(panel.id)!} avoid={avoid} onAdd={(quantity) => add(panel.id, quantity)} onClose={closePanel} />}
       {panel?.type === "allergens" && <AllergenSheet avoid={avoid} onToggle={toggleAvoid} onClose={closePanel} />}
