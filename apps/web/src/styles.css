@@ -1,5 +1,5 @@
 :root {
-  color-scheme: light dark;
+  color-scheme: only light dark;
   --red: light-dark(#d3202f, #cf2f3b);
   --red-ink: light-dark(#d3202f, #ff8a90);
   --blue: light-dark(#1f5fae, #2f6cba);
@@ -16,8 +16,8 @@
   --notice: light-dark(#ffe9a8, #4a3a0c);
   --head: "Barlow Condensed", "Arial Narrow", sans-serif;
 }
-:root:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }
-:root:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; }
+:root:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: only dark; }
+:root:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: only light; }
 * { box-sizing: border-box; min-width: 0; }
 html { scroll-padding-top: 124px; -webkit-text-size-adjust: 100%; }
 html.framed { scrollbar-width: none; }
